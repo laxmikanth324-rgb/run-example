@@ -1,0 +1,119 @@
+# run-example
+
+Minimal Python repository demonstrating:
+- a runnable script (app.py)
+- unit tests (pytest)
+- CI using GitHub Actions
+- Dockerfile to build and run the app
+
+Quick start (run locally)
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python app.py "Your Name"
+```
+
+Run tests
+```bash
+pip install -r requirements.txt
+pytest -q
+```
+
+Docker
+```bash
+docker build -t run-example:latest .
+docker run --rm run-example:latest "Your Name"
+```
+
+Contents
+- app.py — simple CLI that returns a greeting and current UTC time.
+- tests/test_app.py — unit tests for the greeting function.
+- .github/workflows/ci.yml — runs tests on push and pull requests using Python 3.11.
+- LICENSE — MIT license.
+#!/usr/bin/env python3
+"""Simple runnable CLI that returns a greeting and the current UTC time."""
+from datetime import datetime, timezone
+import sys
+
+def greet(name: str) -> str:
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return f"Hello, {name}! Current UTC time: {now}"
+
+def main(argv):
+    name = "World" if len(argv) < 2 else argv[1]
+    print(greet(name))
+
+if __name__ == "__main__":
+    main(sys.argv)
+pytest>=7.0
+from app import greet
+import re
+
+def test_greet_contains_name_and_time():
+    s = greet("Alice")
+    assert "Alice" in s
+    # ISO-like UTC timestamp present
+    assert re.search(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", s)
+# Use an official lightweight Python image
+FROM python:3.11-slim
+
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
+
+ENTRYPOINT ["python", "app.py"]
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+env/
+venv/
+dist/
+build/
+*.egg-info/
+
+# IDEs
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: [3.11]
+    steps:
+    - uses: actions/checkout@v4
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ matrix.python-version }}
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+    - name: Run tests
+      run: |
+        pytest -q
+MIT License
+
+Copyright (c) 2025 laxmikanth324-rgb
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction...
+(Full MIT text will be added when creating the repo.)
